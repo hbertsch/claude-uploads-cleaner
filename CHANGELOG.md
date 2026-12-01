@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- The list is recognised again on the current claude.ai page: the file name is read from the element marked `FileName`, the trash button from its `data-row-action` attribute, and the heading is found by the table's own label when the page has no heading element.
+- Files without a name no longer hide the list from the extension.
+- Files of a project are skipped instead of stopping the run. The page disables their trash button, because they can only be deleted in the project. The run goes on to the next page and "Done" says how many files were skipped.
+- The run waits for the previous confirm dialog to close and gives a row 8 seconds to leave the page.
+
 ## [1.0.1] - 2026-11-02
 
 ### Fixed

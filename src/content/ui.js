@@ -87,8 +87,14 @@
     return elapsedMilliseconds;
   }
 
-  function showDone(deletedCount, elapsedMilliseconds) {
-    showMessage(`Done: ${deletedCount} files deleted in ${formatDuration(elapsedMilliseconds)}.`);
+  function showDone(deletedCount, elapsedMilliseconds, skippedCount = 0) {
+    const skipped =
+      skippedCount > 0
+        ? ` ${skippedCount} files were skipped: files of a project can only be deleted in the project.`
+        : "";
+    showMessage(
+      `Done: ${deletedCount} files deleted in ${formatDuration(elapsedMilliseconds)}.${skipped}`,
+    );
   }
 
   function showStopped(deletedCount) {
