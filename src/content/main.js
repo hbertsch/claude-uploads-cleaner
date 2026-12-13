@@ -9,12 +9,12 @@
     ui.startProgress(() => {
       isStopRequested = true;
     });
-    const { deletedCount, outcome } = await runner.deleteAllFiles({
+    const { deletedCount, outcome, skippedCount } = await runner.deleteAllFiles({
       onProgress: ui.updateProgress,
       shouldStop: () => isStopRequested,
     });
     const elapsedMilliseconds = ui.endProgress();
-    if (outcome === "finished") ui.showDone(deletedCount, elapsedMilliseconds);
+    if (outcome === "finished") ui.showDone(deletedCount, elapsedMilliseconds, skippedCount);
     else if (outcome === "stopped") ui.showStopped(deletedCount);
     else ui.showRefused(deletedCount);
   }

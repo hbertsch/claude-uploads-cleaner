@@ -2,6 +2,10 @@
 
 Captured on 2026-11-02 on the real page in an English interface, with Claude in Chrome, using dummy files only (`dummy-NN.txt`, 9 bytes each, 60 files in 3 chats). The fixtures in `tests/fixtures/real/en/` come from `scripts/capture-dom.js`. They contain no CSS classes, `data-*` attributes, ids or links on purpose: the code must not depend on them. The real page has long, unstable class names and `data-*` attributes; they are not recorded here.
 
+## Markup of December 2026
+
+`tests/fixtures/real/en-2026-12/` is the markup reported in issue #13 (Chrome 158, English interface), captured by the reporter with `scripts/capture-dom.js`; the file names were replaced by hand. It differs from the capture of 2026-11-02 below: the file name is in `span[translate="no"] > bdi` instead of `span[title]`, and a row has one button (the trash button) instead of two. The capture has no `data-*` attributes, so whether the real page still carries `data-cds="FileName"` and `data-row-action` is not recorded; the code works with and without them. There is no empty-state capture for this markup. The sections below describe the capture of 2026-11-02.
+
 ## Route
 
 - URL: `https://claude.ai/new#settings/data-privacy-controls/uploaded-files`. The panel is a modal "Settings" dialog (`role="dialog"`) opened over the page that is open. The route is the URL hash `#settings/data-privacy-controls/uploaded-files`.
