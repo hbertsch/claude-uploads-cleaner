@@ -68,21 +68,36 @@
     return [...panel.querySelectorAll("tbody > tr")].filter((row) => findTrashButton(row));
   }
 
-  // The name sits in an element marked FileName (older pages: a span with a title).
+  // The name sits in an element marked FileName, or in a bdi inside a span that is excluded from
+  // translation (page of December 2026, issue #13). Older pages: a span with a title.
   function readFileName(row) {
-    const nameElement = row.querySelector('[data-cds="FileName"] bdi');
+    const nameElement =
+      row.querySelector('[data-cds="FileName"] bdi') ??
+      row.querySelector('[translate="no"] bdi') ??
+      row.querySelector("bdi");
     if (nameElement) return nameElement.textContent.trim();
     return row.querySelector("span[title]")?.title ?? "";
   }
 
-  // The trash button carries data-row-action. Older pages have exactly two buttons per row: the
-  // first opens the row's chats, the last one is the trash button. Any other layout is not what we
-  // know, so nothing is returned.
+  // The trash button carries data-row-action. Older pages (name in a span with a title) have
+  // exactly two buttons per row: the first opens the row's chats, the last one is the trash
+  // button. On the current page without the mark it is the one button whose accessible name
+  // contains the file name (the label is read from the page, not written here), or the only
+  // button of the row. Any other layout is not what we know, so nothing is returned.
   function findTrashButton(row) {
     const marked = row.querySelectorAll("button[data-row-action]");
     if (marked.length === 1) return marked[0];
     const buttons = [...row.querySelectorAll("button")];
-    return buttons.length === 2 ? buttons[1] : null;
+    const isOldLayout = Boolean(row.querySelector("span[title]")) && !row.querySelector("bdi");
+    if (isOldLayout) return buttons.length === 2 ? buttons[1] : null;
+    const fileName = readFileName(row);
+    if (fileName) {
+      const named = buttons.filter((button) =>
+        (button.getAttribute("aria-label") ?? "").includes(fileName),
+      );
+      if (named.length === 1) return named[0];
+    }
+    return buttons.length === 1 ? buttons[0] : null;
   }
 
   // The confirm dialog is a portal outside the panel. It is the one that names the row's file.
