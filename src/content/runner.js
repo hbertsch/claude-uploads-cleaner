@@ -39,8 +39,12 @@
     return new Promise((resolve) => setTimeout(resolve, milliseconds));
   }
 
-  function findRowByName(fileName) {
-    return findCurrentRows().find((row) => page.readFileName(row) === fileName) ?? null;
+  // The row to try again after a failed try: the same row if it is still there, else a deletable row
+  // with the same name. A project file can have the same name, and it cannot be deleted here.
+  function findRowForRetry(previousRow, fileName) {
+    const rows = findCurrentRows().filter((row) => page.readFileName(row) === fileName);
+    if (rows.includes(previousRow)) return previousRow;
+    return rows.find(isDeletable) ?? null;
   }
 
   // One try: click trash, click confirm, wait until the row leaves the page.
@@ -75,7 +79,7 @@
       page.findCancelButton(currentRow)?.click();
       await sleep(backoffMilliseconds);
       backoffMilliseconds *= 2;
-      currentRow = findRowByName(fileName);
+      currentRow = findRowForRetry(currentRow, fileName);
       if (!currentRow) return true;
     }
     return false;
@@ -112,8 +116,14 @@
     );
   }
 
-  function countSkippedRows() {
-    return findCurrentRows().filter((row) => !isDeletable(row)).length;
+  // skippedCount: project files. unrecognisedCount: rows without a known trash button.
+  function countRemainingRows() {
+    const rows = findCurrentRows();
+    const recognisedRows = rows.filter((row) => page.findTrashButton(row));
+    return {
+      skippedCount: recognisedRows.filter((row) => !isDeletable(row)).length,
+      unrecognisedCount: rows.length - recognisedRows.length,
+    };
   }
 
   // The user also ends the run by leaving the route or closing the settings dialog.
@@ -122,7 +132,7 @@
   }
 
   // Returns the number of deleted files, why the loop ended ("finished", "stopped" or "failed") and
-  // how many files were skipped because they cannot be deleted here.
+  // how many files were left on the page (see countRemainingRows).
   async function deleteAllFiles({ onProgress, shouldStop }) {
     let deletedCount = 0;
 
@@ -135,11 +145,11 @@
       if (!deletableRow) {
         const outcome = await loadNextPage(shouldStop);
         if (outcome === "loaded") continue;
-        return { deletedCount, outcome, skippedCount: countSkippedRows() };
+        return { deletedCount, outcome, ...countRemainingRows() };
       }
 
       const wasDeleted = await deleteRow(deletableRow);
-      if (!wasDeleted) return { deletedCount, outcome: "failed", skippedCount: countSkippedRows() };
+      if (!wasDeleted) return { deletedCount, outcome: "failed" };
       deletedCount++;
       onProgress(deletedCount);
     }

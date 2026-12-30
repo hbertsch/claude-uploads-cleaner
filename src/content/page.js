@@ -62,10 +62,12 @@
     return findHeadingIn(panel, panel.querySelector("table"));
   }
 
-  // A row is a row of the list when it has a trash button. Loading placeholder rows have none and
-  // are skipped. Some files have no name, so the name cannot decide this.
+  // A row is a row of the list when it has a file name or a trash button. Loading placeholder rows
+  // have neither and are skipped. Some files have no name, so the name alone cannot decide this.
   function findRows(panel) {
-    return [...panel.querySelectorAll("tbody > tr")].filter((row) => findTrashButton(row));
+    return [...panel.querySelectorAll("tbody > tr")].filter(
+      (row) => readFileName(row) || findTrashButton(row),
+    );
   }
 
   // The name sits in an element marked FileName, or in a bdi inside a span that is excluded from
@@ -135,7 +137,8 @@
   }
 
   // Tells whether the open settings dialog looks like the list described in docs/dom-notes.md:
-  // a table whose rows all have a trash button, or an empty state without any button.
+  // a table with at least one row with a trash button, or an empty state without any button. Rows
+  // without a known trash button are never clicked; the run reports them at the end.
   // "unrecognised" also covers a list that is still loading; the caller decides how long to wait.
   function inspectLayout() {
     const dialog = findSettingsRoot();
@@ -145,7 +148,7 @@
     const hasTable = Boolean(panel.querySelector("table"));
     const rows = findRows(panel);
     const isRecognised = hasTable
-      ? rows.length > 0 && rows.every((row) => findTrashButton(row))
+      ? rows.some((row) => findTrashButton(row))
       : !panel.querySelector("button");
     return { state: isRecognised ? "recognised" : "unrecognised", dialog, panel };
   }

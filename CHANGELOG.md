@@ -13,6 +13,8 @@ All notable changes to this project are documented in this file. The format foll
 - Files without a name no longer hide the list from the extension.
 - Files of a project are skipped instead of stopping the run. The page disables their trash button, because they can only be deleted in the project. The run goes on to the next page and "Done" says how many files were skipped.
 - The run waits for the previous confirm dialog to close and gives a row 8 seconds to leave the page.
+- "Done" says how many files were left because the extension did not recognise their rows. They are never clicked.
+- After a failed try the run stays with the same file, even if a project file has the same name.
 
 ## [1.0.1] - 2026-11-02
 
