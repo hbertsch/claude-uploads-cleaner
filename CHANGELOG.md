@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-31
+
 ### Fixed
 
 - The list is recognised again on the current claude.ai page: the file name is read from the element marked `FileName`, the trash button from its `data-row-action` attribute, and the heading is found by the table's own label when the page has no heading element.
