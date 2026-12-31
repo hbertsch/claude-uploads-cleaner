@@ -40,7 +40,8 @@ for (const mode of ["ignore", "error-toast"]) {
     context,
     page,
   }) => {
-    test.setTimeout(60_000);
+    // Four tries of ROW_REMOVAL_TIMEOUT_MS (8 s) each plus the growing waits take about 40 s.
+    test.setTimeout(120_000);
     const deletionsBeforeFailure = 30;
     await installClaudeMock(context, {
       fileCount: FILE_COUNT,
@@ -50,7 +51,7 @@ for (const mode of ["ignore", "error-toast"]) {
 
     await expect(page.locator("#uploads-cleaner-message")).toHaveText(
       `Stopped after ${deletionsBeforeFailure} files: claude.ai did not accept further deletions. Wait a few minutes and run again.`,
-      { timeout: 30_000 },
+      { timeout: 90_000 },
     );
     expect(await readDeletionLog(page)).toHaveLength(deletionsBeforeFailure);
     const failingFile = "dummy-" + String(deletionsBeforeFailure + 1).padStart(3, "0") + ".txt";

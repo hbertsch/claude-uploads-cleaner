@@ -86,6 +86,7 @@ Chrome and Brave use the same engine. The unpacked extension ran on the real cla
 ## Limits
 
 - Keep the tab visible while it runs.
+- Files of a project are skipped, because claude.ai only lets you delete them in the project. "Done" says how many were skipped.
 - The extension's own texts are English only.
 - If claude.ai changes the address of the settings page (the part after `#`), the button disappears without a message. Please open an issue then.
 - Other interface languages are checked only with a hand-translated copy of the page and with a test in which every label is replaced by a placeholder. I never saw a real non-English page.

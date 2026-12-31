@@ -87,8 +87,18 @@
     return elapsedMilliseconds;
   }
 
-  function showDone(deletedCount, elapsedMilliseconds) {
-    showMessage(`Done: ${deletedCount} files deleted in ${formatDuration(elapsedMilliseconds)}.`);
+  function showDone(deletedCount, elapsedMilliseconds, skippedCount, unrecognisedCount) {
+    const skipped =
+      skippedCount > 0
+        ? ` ${skippedCount} files were skipped: files of a project can only be deleted in the project.`
+        : "";
+    const unrecognised =
+      unrecognisedCount > 0
+        ? ` ${unrecognisedCount} files were left: the extension did not recognise their rows.`
+        : "";
+    showMessage(
+      `Done: ${deletedCount} files deleted in ${formatDuration(elapsedMilliseconds)}.${skipped}${unrecognised}`,
+    );
   }
 
   function showStopped(deletedCount) {

@@ -15,6 +15,8 @@ const FIXTURES_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 const FIXTURE_DIRECTORY_BY_LOCALE = {
   en: "real/en",
   de: "real/de",
+  // The page of December 2026 (issue #13): name in a bdi, one button per row.
+  "en-2026-12": "real/en-2026-12",
   pseudo: "pseudo",
 };
 
@@ -29,7 +31,8 @@ function readFixture(locale, fileName) {
 // captured from the real page (tests/fixtures/real/en, see docs/dom-notes.md for the other
 // locales): the first row of panel-with-rows.html is the template of every row,
 // confirm-dialog.html is the template of the confirm dialog.
-// locale: "en" | "de" | "pseudo" selects the fixture set.
+// locale: "en" | "de" | "pseudo" | "en-2026-12" selects the fixture set ("en-2026-12" has no
+// empty-state panel).
 // fileCount 0 renders the empty-state panel.
 // loadMoreSettleMs: a "Load more" click less than this long after a deletion adds no rows (the
 // real page does that after a page end). 0 switches the race off.
